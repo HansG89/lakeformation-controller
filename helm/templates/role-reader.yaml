@@ -16,7 +16,7 @@ rules:
 - apiGroups:
   - lakeformation.services.k8s.aws
   resources:
-  - databasepermissions
+  - permissions
   verbs:
   - get
   - list

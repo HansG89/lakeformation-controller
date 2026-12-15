@@ -20,8 +20,10 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
-// DatabasePermissionSpec defines the desired state of DatabasePermission.
-type DatabasePermissionSpec struct {
+// PermissionSpec defines the desired state of Permission.
+//
+
+type PermissionSpec struct {
 
 	// The identifier for the Data Catalog. By default, the account ID. The Data
 	// Catalog is the persistent metadata store. It contains database definitions,
@@ -59,8 +61,8 @@ type DatabasePermissionSpec struct {
 	Resource *Resource `json:"resource"`
 }
 
-// DatabasePermissionStatus defines the observed state of DatabasePermission
-type DatabasePermissionStatus struct {
+// PermissionStatus defines the observed state of Permission
+type PermissionStatus struct {
 	// All CRs managed by ACK have a common `Status.ACKResourceMetadata` member
 	// that is used to contain resource sync state, account ownership,
 	// constructed ARN for the resource
@@ -74,24 +76,24 @@ type DatabasePermissionStatus struct {
 	Conditions []*ackv1alpha1.Condition `json:"conditions"`
 }
 
-// DatabasePermission is the Schema for the DatabasePermissions API
+// Permission is the Schema for the Permissions API
 // +kubebuilder:object:root=true
 // +kubebuilder:subresource:status
-type DatabasePermission struct {
+type Permission struct {
 	metav1.TypeMeta   `json:",inline"`
 	metav1.ObjectMeta `json:"metadata,omitempty"`
-	Spec              DatabasePermissionSpec   `json:"spec,omitempty"`
-	Status            DatabasePermissionStatus `json:"status,omitempty"`
+	Spec              PermissionSpec   `json:"spec,omitempty"`
+	Status            PermissionStatus `json:"status,omitempty"`
 }
 
-// DatabasePermissionList contains a list of DatabasePermission
+// PermissionList contains a list of Permission
 // +kubebuilder:object:root=true
-type DatabasePermissionList struct {
+type PermissionList struct {
 	metav1.TypeMeta `json:",inline"`
 	metav1.ListMeta `json:"metadata,omitempty"`
-	Items           []DatabasePermission `json:"items"`
+	Items           []Permission `json:"items"`
 }
 
 func init() {
-	SchemeBuilder.Register(&DatabasePermission{}, &DatabasePermissionList{})
+	SchemeBuilder.Register(&Permission{}, &PermissionList{})
 }

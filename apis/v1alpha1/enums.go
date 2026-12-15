@@ -82,27 +82,6 @@ const (
 	OptimizerType_GARBAGE_COLLECTION OptimizerType = "GARBAGE_COLLECTION"
 )
 
-type Permission string
-
-const (
-	Permission_ALL                          Permission = "ALL"
-	Permission_ALTER                        Permission = "ALTER"
-	Permission_ASSOCIATE                    Permission = "ASSOCIATE"
-	Permission_CREATE_CATALOG               Permission = "CREATE_CATALOG"
-	Permission_CREATE_DATABASE              Permission = "CREATE_DATABASE"
-	Permission_CREATE_LF_TAG                Permission = "CREATE_LF_TAG"
-	Permission_CREATE_LF_TAG_EXPRESSION     Permission = "CREATE_LF_TAG_EXPRESSION"
-	Permission_CREATE_TABLE                 Permission = "CREATE_TABLE"
-	Permission_DATA_LOCATION_ACCESS         Permission = "DATA_LOCATION_ACCESS"
-	Permission_DELETE                       Permission = "DELETE"
-	Permission_DESCRIBE                     Permission = "DESCRIBE"
-	Permission_DROP                         Permission = "DROP"
-	Permission_GRANT_WITH_LF_TAG_EXPRESSION Permission = "GRANT_WITH_LF_TAG_EXPRESSION"
-	Permission_INSERT                       Permission = "INSERT"
-	Permission_SELECT                       Permission = "SELECT"
-	Permission_SUPER_USER                   Permission = "SUPER_USER"
-)
-
 type PermissionType string
 
 const (
@@ -110,6 +89,27 @@ const (
 	PermissionType_COLUMN_PERMISSION      PermissionType = "COLUMN_PERMISSION"
 	PermissionType_NESTED_CELL_PERMISSION PermissionType = "NESTED_CELL_PERMISSION"
 	PermissionType_NESTED_PERMISSION      PermissionType = "NESTED_PERMISSION"
+)
+
+type Permission_SDK string
+
+const (
+	Permission_SDK_ALL                          Permission_SDK = "ALL"
+	Permission_SDK_ALTER                        Permission_SDK = "ALTER"
+	Permission_SDK_ASSOCIATE                    Permission_SDK = "ASSOCIATE"
+	Permission_SDK_CREATE_CATALOG               Permission_SDK = "CREATE_CATALOG"
+	Permission_SDK_CREATE_DATABASE              Permission_SDK = "CREATE_DATABASE"
+	Permission_SDK_CREATE_LF_TAG                Permission_SDK = "CREATE_LF_TAG"
+	Permission_SDK_CREATE_LF_TAG_EXPRESSION     Permission_SDK = "CREATE_LF_TAG_EXPRESSION"
+	Permission_SDK_CREATE_TABLE                 Permission_SDK = "CREATE_TABLE"
+	Permission_SDK_DATA_LOCATION_ACCESS         Permission_SDK = "DATA_LOCATION_ACCESS"
+	Permission_SDK_DELETE                       Permission_SDK = "DELETE"
+	Permission_SDK_DESCRIBE                     Permission_SDK = "DESCRIBE"
+	Permission_SDK_DROP                         Permission_SDK = "DROP"
+	Permission_SDK_GRANT_WITH_LF_TAG_EXPRESSION Permission_SDK = "GRANT_WITH_LF_TAG_EXPRESSION"
+	Permission_SDK_INSERT                       Permission_SDK = "INSERT"
+	Permission_SDK_SELECT                       Permission_SDK = "SELECT"
+	Permission_SDK_SUPER_USER                   Permission_SDK = "SUPER_USER"
 )
 
 type QueryStateString string

@@ -6,6 +6,7 @@ ignore:
       - LakeFormationIdentityCenterConfiguration
       - LakeFormationOptIn
   field_paths:
+      # Only database grants are supported by Permission for now.
       - Resource.Catalog
       - Resource.Table
       - Resource.TableWithColumns
@@ -20,17 +21,17 @@ operations:
   GrantPermissions:
     operation_type:
       - Create
-    resource_name: DatabasePermission
+    resource_name: Permission
   RevokePermissions:
     operation_type:
       - Delete
-    resource_name: DatabasePermission
+    resource_name: Permission
   ListPermissions:
     operation_type:
       - List
-    resource_name: DatabasePermission
+    resource_name: Permission
 resources:
-  DatabasePermission:
+  Permission:
     tags:
       ignore: true
     fields:
@@ -38,12 +39,20 @@ resources:
         is_primary_key: true
       Principal:
         is_immutable: true
+      Principal.DataLakePrincipalIdentifier:
+        go_tag: 'json:"dataLakePrincipalIdentifier"'
       Resource:
         is_immutable: true
+      # Require a named database rather than accepting an empty resource
+      # after Kubernetes prunes unsupported union members.
+      Resource.Database:
+        go_tag: 'json:"database"'
+      Resource.Database.Name:
+        go_tag: 'json:"name"'
     update_operation:
-      custom_method_name: customUpdateDatabasePermission
+      custom_method_name: customUpdatePermission
     hooks:
       sdk_read_many_post_build_request:
-        template_path: hooks/database_permission/sdk_read_many_post_build_request.go.tpl
-      sdk_read_many_post_set_output:
-        template_path: hooks/database_permission/sdk_read_many_post_set_output.go.tpl
+        template_path: hooks/permission/sdk_read_many_post_build_request.go.tpl
+      sdk_read_many_pre_set_output:
+        template_path: hooks/permission/sdk_read_many_pre_set_output.go.tpl

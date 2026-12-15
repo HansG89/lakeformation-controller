@@ -74,7 +74,7 @@ type DataCellsFilterResource struct {
 
 // The Lake Formation principal. Supported principals are IAM users or IAM roles.
 type DataLakePrincipal struct {
-	DataLakePrincipalIdentifier *string `json:"dataLakePrincipalIdentifier,omitempty"`
+	DataLakePrincipalIdentifier *string `json:"dataLakePrincipalIdentifier"`
 }
 
 // A structure for a data location object where permissions are granted or revoked.
@@ -85,7 +85,7 @@ type DataLocationResource struct {
 // A structure for the database object.
 type DatabaseResource struct {
 	CatalogID *string `json:"catalogID,omitempty"`
-	Name      *string `json:"name,omitempty"`
+	Name      *string `json:"name"`
 }
 
 // A structure containing the additional details to be returned in the AdditionalDetails
@@ -181,7 +181,7 @@ type QueryPlanningContext struct {
 // A structure for the resource.
 type Resource struct {
 	// A structure for the database object.
-	Database *DatabaseResource `json:"database,omitempty"`
+	Database *DatabaseResource `json:"database"`
 }
 
 // A structure containing information about an Lake Formation resource.

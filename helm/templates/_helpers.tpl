@@ -72,7 +72,7 @@ rules:
 - apiGroups:
   - lakeformation.services.k8s.aws
   resources:
-  - databasepermissions
+  - permissions
   verbs:
   - create
   - delete
@@ -84,7 +84,7 @@ rules:
 - apiGroups:
   - lakeformation.services.k8s.aws
   resources:
-  - databasepermissions/status
+  - permissions/status
   verbs:
   - get
   - patch

@@ -4,21 +4,20 @@ kind: CustomResourceDefinition
 metadata:
   annotations:
     controller-gen.kubebuilder.io/version: v0.19.0
-  name: databasepermissions.lakeformation.services.k8s.aws
+  name: permissions.lakeformation.services.k8s.aws
 spec:
   group: lakeformation.services.k8s.aws
   names:
-    kind: DatabasePermission
-    listKind: DatabasePermissionList
-    plural: databasepermissions
-    singular: databasepermission
+    kind: Permission
+    listKind: PermissionList
+    plural: permissions
+    singular: permission
   scope: Namespaced
   versions:
   - name: v1alpha1
     schema:
       openAPIV3Schema:
-        description: DatabasePermission is the Schema for the DatabasePermissions
-          API
+        description: Permission is the Schema for the Permissions API
         properties:
           apiVersion:
             description: |-
@@ -38,7 +37,6 @@ spec:
           metadata:
             type: object
           spec:
-            description: DatabasePermissionSpec defines the desired state of DatabasePermission.
             properties:
               catalogID:
                 description: |-
@@ -87,6 +85,8 @@ spec:
                 properties:
                   dataLakePrincipalIdentifier:
                     type: string
+                required:
+                - dataLakePrincipalIdentifier
                 type: object
                 x-kubernetes-validations:
                 - message: Value is immutable once set
@@ -103,7 +103,11 @@ spec:
                         type: string
                       name:
                         type: string
+                    required:
+                    - name
                     type: object
+                required:
+                - database
                 type: object
                 x-kubernetes-validations:
                 - message: Value is immutable once set
@@ -114,7 +118,7 @@ spec:
             - resource
             type: object
           status:
-            description: DatabasePermissionStatus defines the observed state of DatabasePermission
+            description: PermissionStatus defines the observed state of Permission
             properties:
               ackResourceMetadata:
                 description: |-

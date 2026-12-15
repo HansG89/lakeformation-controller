@@ -11,8 +11,7 @@
 // express or implied. See the License for the specific language governing
 // permissions and limitations under the License.
 
-// Package permission holds Lake Formation grant/revoke logic shared across
-// every *Permission resource. Uses only AWS SDK types, no per-CRD Spec type.
+// Package permission reconciles Lake Formation grants using AWS SDK types.
 package permission
 
 import (
@@ -34,10 +33,7 @@ type metricsRecorder interface {
 	RecordAPICall(opType string, opID string, err error)
 }
 
-// GrantTarget identifies the (principal, resource) tuple that a grant
-// applies to. It's the same shape regardless of which *Permission CRD kind
-// is asking, since svcsdktypes.Resource is already the union covering
-// Database, Table, DataLocation, LFTag, etc.
+// GrantTarget identifies the principal and resource a grant applies to.
 type GrantTarget struct {
 	CatalogID *string
 	Principal svcsdktypes.DataLakePrincipal
@@ -167,8 +163,7 @@ func toSDKPermissions(permissions []*string) []svcsdktypes.Permission {
 }
 
 // SDKPermissionsToStrings converts the SDK's []svcsdktypes.Permission enum
-// slice to a []*string permission list, the shape every *Permission CRD's
-// Spec uses.
+// slice to the []*string permission list used in the Permission spec.
 func SDKPermissionsToStrings(permissions []svcsdktypes.Permission) []*string {
 	out := make([]*string, 0, len(permissions))
 	for _, p := range permissions {

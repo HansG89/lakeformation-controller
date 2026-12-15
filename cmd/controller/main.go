@@ -41,7 +41,7 @@ import (
 	svctypes "github.com/aws-controllers-k8s/lakeformation-controller/apis/v1alpha1"
 	svcresource "github.com/aws-controllers-k8s/lakeformation-controller/pkg/resource"
 
-	_ "github.com/aws-controllers-k8s/lakeformation-controller/pkg/resource/database_permission"
+	_ "github.com/aws-controllers-k8s/lakeformation-controller/pkg/resource/permission"
 
 	"github.com/aws-controllers-k8s/lakeformation-controller/pkg/version"
 )

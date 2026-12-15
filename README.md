@@ -8,6 +8,37 @@ Kubernetes Github project.
 
 [ack-issues]: https://github.com/aws/aws-controllers-k8s/issues
 
+## Lake Formation permissions
+
+`Permission` manages an explicit grant to a principal. Currently the only
+supported target is a named database:
+
+```yaml
+apiVersion: lakeformation.services.k8s.aws/v1alpha1
+kind: Permission
+metadata:
+  name: analytics-describe
+spec:
+  principal:
+    dataLakePrincipalIdentifier: arn:aws:iam::123456789012:role/analyst
+  resource:
+    database:
+      name: analytics
+  permissions:
+    - DESCRIBE
+```
+
+Use one `Permission` per principal and database in a catalog. Put all grants
+for that pair in the same object. Separate objects can revoke each other's
+permissions. The principal and resource are immutable; update the permission
+lists in place.
+
+Kubernetes RBAC applies to `permissions`, not to the target inside
+`spec.resource`. An [IAMRoleSelector](https://aws-controllers-k8s.github.io/docs/guides/cross-account)
+can select the controller's AWS role by namespace or labels, but it does not
+inspect `spec.resource`. The role's permissions determine which AWS operations
+are allowed.
+
 ## Contributing
 
 We welcome community contributions and pull requests.

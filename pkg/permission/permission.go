@@ -17,7 +17,6 @@ package permission
 import (
 	"context"
 
-	"github.com/aws/aws-sdk-go-v2/aws"
 	svcsdk "github.com/aws/aws-sdk-go-v2/service/lakeformation"
 	svcsdktypes "github.com/aws/aws-sdk-go-v2/service/lakeformation/types"
 )
@@ -82,9 +81,8 @@ func Diff(desired, latest []*string) (added, removed []*string) {
 // vs PermissionsWithGrantOption toggle independently (verified live).
 //
 // Each list is diffed against target and only the delta is touched,
-// avoiding a no-access window on purely additive changes. Assumes target's
-// identity (Principal/Resource) can't change between desired and latest -
-// enforced by marking those fields immutable at the CRD level.
+// avoiding a no-access window on purely additive changes. The CRD makes the
+// catalog, principal, resource and condition immutable.
 func UpdatePermissions(
 	ctx context.Context,
 	c client,
@@ -160,44 +158,6 @@ func toSDKPermissions(permissions []*string) []svcsdktypes.Permission {
 		}
 	}
 	return out
-}
-
-// SDKPermissionsToStrings converts the SDK's []svcsdktypes.Permission enum
-// slice to the []*string permission list used in the Permission spec.
-func SDKPermissionsToStrings(permissions []svcsdktypes.Permission) []*string {
-	out := make([]*string, 0, len(permissions))
-	for _, p := range permissions {
-		out = append(out, aws.String(string(p)))
-	}
-	return out
-}
-
-// PermissionsCovered reports whether latest already grants everything in
-// desired, treating PermissionAll in latest as covering every desired
-// permission. Call once for Permissions and once for
-// PermissionsWithGrantOption - ALL on one does not imply ALL on the other.
-func PermissionsCovered(desired, latest []*string) bool {
-	for _, l := range latest {
-		if l != nil && *l == string(svcsdktypes.PermissionAll) {
-			return true
-		}
-	}
-	for _, d := range desired {
-		if d == nil {
-			continue
-		}
-		covered := false
-		for _, l := range latest {
-			if l != nil && *l == *d {
-				covered = true
-				break
-			}
-		}
-		if !covered {
-			return false
-		}
-	}
-	return true
 }
 
 // MatchPrincipal scans a ListPermissions response for the explicit grant row

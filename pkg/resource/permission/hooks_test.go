@@ -38,8 +38,28 @@ func strSlice(vals ...string) []*string {
 	return out
 }
 
+func testPermissionManager(t *testing.T, handler http.HandlerFunc) *resourceManager {
+	t.Helper()
+	server := httptest.NewServer(handler)
+	t.Cleanup(server.Close)
+	return &resourceManager{
+		sdkapi: svcsdk.New(svcsdk.Options{
+			Region: "eu-central-1", Credentials: aws.AnonymousCredentials{}, BaseEndpoint: aws.String(server.URL),
+		}),
+		metrics: ackmetrics.NewMetrics("lakeformation"),
+	}
+}
+
+func databasePermission(principal string) *resource {
+	return &resource{ko: &svcapitypes.Permission{Spec: svcapitypes.PermissionSpec{
+		Principal:   &svcapitypes.DataLakePrincipal{DataLakePrincipalIdentifier: aws.String(principal)},
+		Resource:    &svcapitypes.Resource{Database: &svcapitypes.DatabaseResource{Name: aws.String("analytics")}},
+		Permissions: strSlice("DESCRIBE"),
+	}}}
+}
+
 func TestPermissionReadFindsExplicitDatabaseGrantOnLaterPage(t *testing.T) {
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	rm := testPermissionManager(t, func(w http.ResponseWriter, r *http.Request) {
 		var input svcsdk.ListPermissionsInput
 		if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
 			t.Error(err)
@@ -63,22 +83,10 @@ func TestPermissionReadFindsExplicitDatabaseGrantOnLaterPage(t *testing.T) {
 			t.Errorf("unexpected pagination token: %s", *input.NextToken)
 			w.WriteHeader(http.StatusBadRequest)
 		}
-	}))
-	t.Cleanup(server.Close)
-	rm := &resourceManager{
-		sdkapi: svcsdk.New(svcsdk.Options{
-			Region: "eu-central-1", Credentials: aws.AnonymousCredentials{}, BaseEndpoint: aws.String(server.URL),
-		}),
-		metrics: ackmetrics.NewMetrics("lakeformation"),
-	}
-	desired := &resource{ko: &svcapitypes.Permission{Spec: svcapitypes.PermissionSpec{
-		CatalogID: aws.String("123456789012"),
-		Principal: &svcapitypes.DataLakePrincipal{DataLakePrincipalIdentifier: aws.String("analyst")},
-		Resource: &svcapitypes.Resource{Database: &svcapitypes.DatabaseResource{
-			CatalogID: aws.String("210987654321"), Name: aws.String("analytics"),
-		}},
-		Permissions: strSlice("DESCRIBE"),
-	}}}
+	})
+	desired := databasePermission("analyst")
+	desired.ko.Spec.CatalogID = aws.String("123456789012")
+	desired.ko.Spec.Resource.Database.CatalogID = aws.String("210987654321")
 	observed, err := rm.sdkFind(t.Context(), desired)
 	if err != nil {
 		t.Fatal(err)
@@ -115,34 +123,48 @@ func TestSelectGrantAdoption(t *testing.T) {
 		granted   svcsdktypes.Permission
 		managed   bool
 		condition *svcapitypes.Condition
-		wantErr   error
 	}{
-		{name: "default IAM grant", principal: iam, granted: svcsdktypes.PermissionAll, wantErr: ackerr.NotFound},
+		{name: "default IAM grant requires adoption", principal: iam, granted: svcsdktypes.PermissionAll},
 		{name: "creator requires adoption", principal: "arn:aws:iam::123456789012:role/creator", granted: svcsdktypes.PermissionAll},
 		{name: "insufficient grant", principal: iam, granted: svcsdktypes.PermissionAlter},
 		{name: "already managed", principal: iam, granted: svcsdktypes.PermissionAll, managed: true},
 		{name: "conditional grant", principal: iam, granted: svcsdktypes.PermissionAll, condition: &svcapitypes.Condition{Expression: aws.String("tag=value")}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			desired := &svcapitypes.Permission{Spec: svcapitypes.PermissionSpec{
-				Principal:   &svcapitypes.DataLakePrincipal{DataLakePrincipalIdentifier: &tc.principal},
-				Condition:   tc.condition,
-				Permissions: strSlice("DESCRIBE"),
-			}}
+			desired := databasePermission(tc.principal)
+			desired.ko.Spec.Condition = tc.condition
 			if tc.managed {
-				desired.Status.ACKResourceMetadata = &ackv1alpha1.ResourceMetadata{}
+				desired.ko.Status.ACKResourceMetadata = &ackv1alpha1.ResourceMetadata{}
 			}
-			resp := &svcsdk.ListPermissionsOutput{
-				PrincipalResourcePermissions: []svcsdktypes.PrincipalResourcePermissions{{
-					Principal:   &svcsdktypes.DataLakePrincipal{DataLakePrincipalIdentifier: &tc.principal},
-					Permissions: []svcsdktypes.Permission{tc.granted},
-				}},
+			rm := testPermissionManager(t, func(w http.ResponseWriter, r *http.Request) {
+				resp := svcsdk.ListPermissionsOutput{
+					PrincipalResourcePermissions: []svcsdktypes.PrincipalResourcePermissions{{
+						Principal:   &svcsdktypes.DataLakePrincipal{DataLakePrincipalIdentifier: &tc.principal},
+						Permissions: []svcsdktypes.Permission{tc.granted},
+					}},
+				}
+				if err := json.NewEncoder(w).Encode(resp); err != nil {
+					t.Error(err)
+				}
+			})
+			observed, err := rm.ReadOne(t.Context(), desired)
+			if err != nil {
+				t.Fatal(err)
 			}
-			rm := &resourceManager{}
-			err := rm.selectGrant(t.Context(), desired, &svcsdk.ListPermissionsInput{}, resp)
-			if !errors.Is(err, tc.wantErr) {
-				t.Fatalf("expected %v, got %v", tc.wantErr, err)
+			if got := rm.concreteResource(observed).ko.Spec.Permissions; len(got) != 1 || aws.ToString(got[0]) != string(tc.granted) {
+				t.Fatalf("expected the existing %s grant, got %v", tc.granted, aws.ToStringSlice(got))
 			}
 		})
+	}
+}
+
+// Deleting the Glue database first leaves ListPermissions with an empty
+// result (verified live), so the finalizer can be removed without a revoke.
+func TestPermissionReadDeletedDatabaseIsNotFound(t *testing.T) {
+	rm := testPermissionManager(t, func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(`{"PrincipalResourcePermissions":[]}`))
+	})
+	if _, err := rm.ReadOne(t.Context(), databasePermission("analyst")); err != ackerr.NotFound {
+		t.Fatalf("expected ACK NotFound, got %v", err)
 	}
 }

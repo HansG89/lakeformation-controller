@@ -31,7 +31,9 @@ type PermissionSpec struct {
 	// environment.
 	//
 	// Regex Pattern: `^[\u0020-\uD7FF\uE000-\uFFFD\uD800\uDC00-\uDBFF\uDFFF\t]*$`
-	CatalogID *string    `json:"catalogID,omitempty"`
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="Value is immutable once set"
+	CatalogID *string `json:"catalogID,omitempty"`
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="Value is immutable once set"
 	Condition *Condition `json:"condition,omitempty"`
 	// The permissions granted to the principal on the resource. Lake Formation
 	// defines privileges to grant and revoke access to metadata in the Data Catalog
@@ -82,8 +84,11 @@ type PermissionStatus struct {
 type Permission struct {
 	metav1.TypeMeta   `json:",inline"`
 	metav1.ObjectMeta `json:"metadata,omitempty"`
-	Spec              PermissionSpec   `json:"spec,omitempty"`
-	Status            PermissionStatus `json:"status,omitempty"`
+	// +kubebuilder:validation:Required
+	// +kubebuilder:validation:XValidation:rule="has(self.catalogID) == has(oldSelf.catalogID)",message="catalogID is immutable"
+	// +kubebuilder:validation:XValidation:rule="has(self.condition) == has(oldSelf.condition)",message="condition is immutable"
+	Spec   PermissionSpec   `json:"spec,omitempty"`
+	Status PermissionStatus `json:"status,omitempty"`
 }
 
 // PermissionList contains a list of Permission

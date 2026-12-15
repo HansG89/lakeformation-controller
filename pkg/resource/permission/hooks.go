@@ -64,13 +64,6 @@ func (rm *resourceManager) selectGrant(
 	for {
 		grant, found := permission.MatchPrincipal(page.PrincipalResourcePermissions, principal)
 		if found {
-			// Only the default IAM_ALLOWED_PRINCIPALS grant may bypass adoption.
-			if desired.Status.ACKResourceMetadata == nil && principal == "IAM_ALLOWED_PRINCIPALS" &&
-				desired.Spec.Condition == nil && grant.Condition == nil &&
-				permission.PermissionsCovered(desired.Spec.Permissions, permission.SDKPermissionsToStrings(grant.Permissions)) &&
-				permission.PermissionsCovered(desired.Spec.PermissionsWithGrantOption, permission.SDKPermissionsToStrings(grant.PermissionsWithGrantOption)) {
-				return ackerr.NotFound
-			}
 			// Keep the requested identity even when AWS fills in a default catalog ID.
 			grant.Resource = input.Resource
 			resp.PrincipalResourcePermissions = []svcsdktypes.PrincipalResourcePermissions{grant}

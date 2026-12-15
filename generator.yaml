@@ -37,6 +37,9 @@ resources:
     fields:
       CatalogID:
         is_primary_key: true
+        is_immutable: true
+      Condition:
+        is_immutable: true
       Principal:
         is_immutable: true
       Principal.DataLakePrincipalIdentifier:

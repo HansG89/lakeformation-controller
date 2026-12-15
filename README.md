@@ -30,8 +30,14 @@ spec:
 
 Use one `Permission` per principal and database in a catalog. Put all grants
 for that pair in the same object. Separate objects can revoke each other's
-permissions. The principal and resource are immutable; update the permission
-lists in place.
+permissions. Only the permission lists can be updated in place. The principal
+and resource are immutable, and the optional `spec.catalogID` and
+`spec.condition` cannot be added, changed or removed after creation.
+
+ACK requires explicit adoption of existing grants, including the default
+`ALL` grant for `IAM_ALLOWED_PRINCIPALS`. Once ACK manages that grant,
+requesting only `DESCRIBE` can remove `ALL`, and deleting the object normally
+revokes the grant. Leave it unmanaged to preserve IAM-only access.
 
 Kubernetes RBAC applies to `permissions`, not to the target inside
 `spec.resource`. An [IAMRoleSelector](https://aws-controllers-k8s.github.io/docs/guides/cross-account)

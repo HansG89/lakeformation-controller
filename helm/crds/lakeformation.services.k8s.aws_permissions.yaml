@@ -47,6 +47,9 @@ spec:
 
                   Regex Pattern: `^[\u0020-\uD7FF\uE000-\uFFFD\uD800\uDC00-\uDBFF\uDFFF\t]*$`
                 type: string
+                x-kubernetes-validations:
+                - message: Value is immutable once set
+                  rule: self == oldSelf
               condition:
                 description: |-
                   A Lake Formation condition, which applies to permissions and opt-ins that
@@ -55,6 +58,9 @@ spec:
                   expression:
                     type: string
                 type: object
+                x-kubernetes-validations:
+                - message: Value is immutable once set
+                  rule: self == oldSelf
               permissions:
                 description: |-
                   The permissions granted to the principal on the resource. Lake Formation
@@ -117,6 +123,11 @@ spec:
             - principal
             - resource
             type: object
+            x-kubernetes-validations:
+            - message: catalogID is immutable
+              rule: has(self.catalogID) == has(oldSelf.catalogID)
+            - message: condition is immutable
+              rule: has(self.condition) == has(oldSelf.condition)
           status:
             description: PermissionStatus defines the observed state of Permission
             properties:
@@ -189,6 +200,8 @@ spec:
                   type: object
                 type: array
             type: object
+        required:
+        - spec
         type: object
     served: true
     storage: true

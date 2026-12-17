@@ -1,0 +1,12 @@
+apiVersion: lakeformation.services.k8s.aws/v1alpha1
+kind: Permission
+metadata:
+  name: $PERMISSION_NAME
+spec:
+  principal:
+    dataLakePrincipalIdentifier: $PRINCIPAL_ARN
+  resource:
+    database:
+      name: $DATABASE_NAME
+  permissions:
+    - DESCRIBE

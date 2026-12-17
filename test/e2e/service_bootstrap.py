@@ -15,15 +15,21 @@
 import logging
 
 from acktest.bootstrapping import Resources, BootstrapFailureException
+from acktest.bootstrapping.iam import Role
 
 from e2e import bootstrap_directory
-from e2e.bootstrap_resources import BootstrapResources
+from e2e.bootstrap_resources import BootstrapResources, DataLakeAdmin, GlueDatabase
 
 def service_bootstrap() -> Resources:
     logging.getLogger().setLevel(logging.INFO)
 
     resources = BootstrapResources(
-        # TODO: Add bootstrapping when you have defined the resources
+        Admin=DataLakeAdmin(),
+        Database=GlueDatabase("ack_lakeformation_e2e"),
+        PrincipalRole=Role(
+            "ack-lakeformation-principal",
+            principal_service="glue.amazonaws.com",
+        ),
     )
 
     try:

@@ -33,17 +33,22 @@ DELETE_WAIT_AFTER_SECONDS = 10
 
 
 def get_database_permissions(lakeformation_client, principal_arn: str, database_name: str):
-    """Returns the database permissions and grantable permissions granted to a
-    principal, as two sets.
+    """Returns the explicit database permissions and grantable permissions
+    granted to a principal, as two sets.
+
+    The list is filtered by resource only. With a Principal filter,
+    ListPermissions returns effective permissions, which include the
+    database's IAM_ALLOWED_PRINCIPALS grant.
     """
     permissions, grantable = set(), set()
     kwargs = {
-        "Principal": {"DataLakePrincipalIdentifier": principal_arn},
         "Resource": {"Database": {"Name": database_name}},
     }
     while True:
         resp = lakeformation_client.list_permissions(**kwargs)
         for entry in resp.get("PrincipalResourcePermissions", []):
+            if entry.get("Principal", {}).get("DataLakePrincipalIdentifier") != principal_arn:
+                continue
             if entry.get("Resource", {}).get("Database", {}).get("Name") != database_name:
                 continue
             permissions.update(entry.get("Permissions", []))
